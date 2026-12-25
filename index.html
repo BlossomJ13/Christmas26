@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport"
+      content="width=device-width, initial-scale=1.0">
+
+<title>A Little Surprise </title>
+<style>
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  margin: 0;
+  height: 100dvh;
+  overflow: hidden;
+  background: url("images/bg.jpg") center center / cover no-repeat;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-family: Georgia, serif;
+}
+
+/* GIFT CONTAINER */
+#gift-container {
+
+  text-align: center;
+  cursor: pointer;
+  user-select: none;
+  border: none;
+  background: transparent;
+  padding: 0;
+}
+
+/* GIFT BOX */
+
+.gift {
+  position: relative;
+  width: 160px;
+  height: 160px;
+  margin: auto;
+}
+
+.box {
+  position: absolute;
+  bottom: 0;
+  left: 10px;
+  width: 140px;
+  height: 110px;
+  background: linear-gradient(120deg, #d44359, #981b35);
+  border-radius: 4px;
+  box-shadow: 0 10px 25px #00000030;
+}
+
+.lid {
+  position: absolute;
+  top: 35px;
+  width: 160px;
+  height: 28px;
+  background: #df4b60;
+  border-radius: 4px;
+  box-shadow: 0 4px 5px #00000025;
+}
+
+.ribbon {
+  position: absolute;
+  left: 65px;
+  top: 35px;
+  width: 30px;
+  height: 125px;
+  background: linear-gradient(
+    90deg, #d4a94e, #ffe7a3, #d4a94e
+  );
+}
+
+.bow {
+  position: absolute;
+  top: 5px;
+  left: 35px;
+  width: 90px;
+  height: 35px;
+}
+
+.bow::before,
+.bow::after {
+  content: "";
+  position: absolute;
+  width: 45px;
+  height: 30px;
+  border: 8px solid #e8c16d;
+}
+
+.bow::before {
+  left: 0;
+  border-radius: 60% 60% 0 60%;
+  transform: rotate(20deg);
+}
+
+.bow::after {
+  right: 0;
+  border-radius: 60% 60% 60% 0;
+  transform: rotate(-20deg);
+}
+
+/* OPEN ME TEXT */
+.message {
+  margin-top: 25px;
+  color: white;
+  font-family: Georgia, serif;
+  font-size: 23px;
+  text-shadow: 0 2px 8px #00000080;
+  animation: float 2s ease-in-out infinite;
+}
+
+@keyframes float {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-7px);
+  }
+}
+
+/* SHAKING ANIMATION */
+
+.shake {
+  animation: shake 0.15s infinite;
+}
+
+@keyframes shake {
+  0%, 100% {
+    transform: rotate(0) scale(1.05);
+  }
+  25% {
+    transform: rotate(-12deg) scale(1.1);
+  }
+  75% {
+    transform: rotate(12deg) scale(1.1);
+  }
+}
+
+/* GIFT REVEAL */
+
+#surprise {
+  display: none;
+  width: 88%;
+  max-width: 400px;
+  text-align: center;
+}
+
+#surprise img {
+  display: block;
+  width: 100%;
+  max-height: 80dvh;
+  object-fit: contain;
+  border-radius: 12px;
+  filter: drop-shadow(0 8px 25px #00000040);
+}
+
+.reveal {
+  animation: reveal 0.8s
+    cubic-bezier(0.18, 0.89, 0.32, 1.2) both;
+}
+
+@keyframes reveal {
+  from {
+    opacity: 0;
+    transform: scale(0.2);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* CONFETTI */
+
+.confetti {
+  position: fixed;
+  pointer-events: none;
+  z-index: 100;
+}
+</style>
+</head>
+
+<body>
+<button id="gift-container" aria-label="Open your gift">
+
+  <div class="gift" id="gift">
+    <div class="box"></div>
+    <div class="lid"></div>
+    <div class="ribbon"></div>
+    <div class="bow"></div>
+  </div>
+
+  <div class="message">Tap to open</div>
+
+</button>
+
+<div id="surprise">
+  <img src="images/gift.jpg" alt="Your surprise">
+</div>
+<script>
+
+const yaySound = new Audio("sound/yay.mp3");
+    yaySound.preload = "auto";
+
+const container = document.getElementById("gift-container");
+const gift = document.getElementById("gift");
+const surprise = document.getElementById("surprise");
+
+let opened = false;
+
+container.addEventListener("click", () => {
+  if (opened) return;
+  opened = true;
+
+  gift.classList.add("shake");
+
+  setTimeout(() => {
+
+    container.style.display = "none";
+
+    yaySound.play().catch(console.error);
+    createConfetti();
+
+    surprise.style.display = "block";
+    surprise.classList.add("reveal");
+
+  }, 1200);
+});
+
+function createConfetti() {
+
+  const colors = [
+    "#ff4d6d",
+    "#ffd700",
+    "#ffffff",
+    "#ff9ec4",
+    "#a78bfa",
+    "#67e8f9"
+  ];
+
+  for (let i = 0; i < 100; i++) {
+    const piece = document.createElement("div");
+
+    piece.className = "confetti";
+
+    piece.style.backgroundColor =
+      colors[Math.floor(Math.random() * colors.length)];
+
+    piece.style.width = (5 + Math.random() * 6) + "px";
+    piece.style.height = (7 + Math.random() * 8) + "px";
+
+    piece.style.left = "50%";
+    piece.style.top = "50%";
+
+    document.body.appendChild(piece);
+
+    const angle = Math.random() * Math.PI * 2;
+    const distance = 100 + Math.random() * 350;
+    const x = Math.cos(angle) * distance;
+    const y = Math.sin(angle) * distance;
+    const animation = piece.animate([
+
+    {
+        transform: "translate(0, 0) rotate(0deg)",
+            opacity: 1
+      },
+
+      {
+        transform: `translate(${x}px, ${y}px)
+                    rotate(${Math.random() * 720}deg)`,
+        opacity: 1,
+        offset: 0.5
+      },
+
+      {
+        transform: `translate(${x * 1.2}px,
+                    ${y + 400}px) rotate(1080deg)`,
+        opacity: 0
+      }
+
+    ], {
+      duration: 1500 + Math.random() * 1000,
+      easing: "cubic-bezier(0.1, 0.6, 0.4, 1)"
+    });
+
+    animation.onfinish = () => piece.remove();
+  }
+}
+
+</script>
+
+</body>
+</html>
